@@ -1369,3 +1369,17 @@ p {
 .weather-snow { background: linear-gradient(#d4f0ff20, transparent 70%); }
 .weather-indicator { border-radius: 14px; padding: 9px 14px; background: #15344ce8; border-color: #d9f3ff; }
 @media (max-width: 600px) { .weather-indicator { top: auto; bottom: 12px; right: 12px; font-size: .8rem; min-width: 100px; padding: 7px 10px; } }
+
+
+.stage-wrap.world-pirate { background: linear-gradient(#22677d, #76c2cf 54%, #f9dc9a 58%, #394b50 59%, #17232c); }
+.stage-wrap.world-toys { background: linear-gradient(#7369b8, #c9b5f2 54%, #ffdbab 58%, #51476b 59%, #241c39); }
+.stage-wrap.world-moon { background: radial-gradient(circle at 16% 19%, #f1efd3 0 40px, transparent 42px), radial-gradient(circle at 73% 12%, #fff 0 2px, transparent 3px), radial-gradient(circle at 43% 29%, #fff 0 2px, transparent 3px), linear-gradient(#111a3d, #344477 54%, #b3c5e5 58%, #30394f 59%, #101522); }
+.world-pirate .world-scenery::before, .world-toys .world-scenery::before, .world-moon .world-scenery::before { right: 6%; bottom: 34%; font-size: clamp(50px, 9vw, 110px); opacity: .85; animation: fruitFloat 4s ease-in-out infinite; }
+.world-pirate .world-scenery::before { content: "🌴 🏴‍☠️ ⛵"; }
+.world-pirate .world-scenery::after { left: 0; right: 0; bottom: 29%; height: 12%; background: repeating-radial-gradient(ellipse at 50% 100%, #62bdc866 0 20px, #a1e9ed77 22px 25px, transparent 27px 42px); }
+.world-toys .world-scenery::before { content: "🧸 🧩 🎲"; }
+.world-toys .world-scenery::after { left: 0; right: 0; bottom: 30%; height: 12%; background: repeating-linear-gradient(90deg, #f6c46f 0 40px, #f18da0 40px 80px, #8fc6dd 80px 120px); clip-path: polygon(0 100%, 0 50%, 20% 50%, 20% 0, 40% 0, 40% 60%, 60% 60%, 60% 20%, 80% 20%, 80% 55%, 100% 55%, 100% 100%); }
+.world-moon .world-scenery::before { content: "🌙 🚀 ✨"; }
+.world-pirate .world-icon { background: #358da5; }
+.world-toys .world-icon { background: #a279be; }
+.world-moon .world-icon { background: #344477; }

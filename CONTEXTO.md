@@ -140,3 +140,33 @@ Se elimina de la portada la sección «¿Cómo quieres jugar?» y el enlace para
 ## Dragón retirado (6 de noviembre)
 
 Por petición del usuario se retira la Fruta del Dragón de datos, poderes, portada (incluida la ilustración), catálogo, bandeja y opciones de llave. Quedan 17 frutas. Se eliminaron sus combinaciones especiales; las frutas restantes conservan sus poderes. Pruebas de correspondencia de las 17 frutas y división de mandarina, uvas, arándanos y cerezas correctas.
+
+## Cáscaras y gusanos retirados (9 de noviembre)
+
+Por petición del usuario se eliminan la generación, el comportamiento y el dibujo de cáscaras de banana y gusanos. La banana conserva sus tres lanzamientos y bumerán; su ficha ya no menciona cáscaras. Mosca y setas permanecen.
+
+## Caqui e higo añadidos (9 de noviembre)
+
+El usuario vuelve a pedir solo Caqui Burbuja e Higo Imán. Se añaden al juego, portada, catálogo y elección de llave; total 19 frutas. Caqui: al impactar en una estructura captura una verdura cercana, que asciende durante 1,8 s como sensor; al estallar restaura colisiones y causa 190 de energía de daño. Respeta jaulas cerradas y solo captura una verdura por lanzamiento. Higo: atrae hasta tres bloques de acero durante un segundo y los lanza a las verduras; si no hay acero usa madera. Hay algunos tejados de acero desde nivel 8, y sus impactos pueden dañar verduras. Se dibujan burbujas y líneas magnéticas; los efectos se limpian al cambiar nivel o motor. Dragón, cáscaras y gusanos siguen retirados. Pruebas con Matter.js real de atracción/lanzamiento, madera alternativa, ascenso/estallido/restauración de sensores y jaulas correctas. Portada, catálogo y bandeja coinciden en las 19 frutas; comprobación de seguridad correcta. Pendiente prueba visual y de jugabilidad.
+
+## Dibujos de caqui e higo (9 de noviembre)
+
+Los círculos naranja/morado se sustituyen por SVG originales en assets/fruits/caqui.svg y assets/fruits/higo.svg. Caqui naranja con hojas y brillo; higo morado con forma de gota y abertura rosada con semillas. src/fruit-art.js comparte los dibujos entre canvas, bandeja, elección de llave y ficha de portada; portada también usa img estático. El juego conserva sus caras expresivas encima del dibujo. Se actualizan las listas de publicación y el workflow para incluir módulo y SVG; seguridad y comprobaciones de iconos/canvas correctas. Los dibujos no incluyen scripts, recursos externos ni foreignObject. No se pudo generar una previsualización raster en este entorno; pendiente inspección visual en navegador.
+
+## Plataformas de cristal (13 de noviembre)
+
+Las plataformas móviles ahora son cuerpos glassBlock, dibujados y dañados como cristal. Conservan su movimiento. Al romperse liberan a su pasajero y dejan de actualizarse. Prueba con Matter.js real correcta; seguridad y sintaxis correctas.
+
+## Nuevos mundos (13 de noviembre)
+
+20 mundos en total. Tras Fábrica de Zumos: Bahía Pirata 81–85 (brisa izquierda y cañón), Ciudad de Juguetes 86–90 (techos de gelatina y dos plataformas móviles de cristal en ambos modos), Reino Lunar 91–95 (gravedad 0,42 y portales). Verdura Time pasa a nivel 96, único y final. Mapa, contador, decorados CSS y paletas actualizados. Pruebas de límites, gravedad y victoria final correctas.
+
+## Seis frutas ilustradas (13 de noviembre)
+
+Se añaden Lichi Escudo, Pitaya Eléctrica, Maracuyá Portal, Dátil Cohete, Mora Pegamento y Pomelo Gigante; total 25 frutas. Cada una tiene SVG original con cara en assets/fruits/ y usa src/fruit-art.js en portada, fichas, elección de llave, bandeja y canvas. El canvas no duplica la cara de estos dibujos; se ocultan las caras CSS superpuestas de portada para estas seis.
+
+src/extra-powers.js agrupa activación, actualización, colisiones y dibujo de estos poderes. Lichi: escudo durante 4,2 s que devuelve balas y permite que dañen verduras/madera/cristal/hielo. Pitaya: una descarga, hasta cuatro verduras a distancia limitada y daño decreciente, respetando los controles normales de daño. Maracuyá: ocho semillas salen por un portal cercano al castillo. Dátil: impulso y fuerza extra durante 1,2 s, con estrellas. Mora: une dos construcciones separadas con una cuerda elástica. Pomelo: ráfaga que empuja piezas y verduras próximas; no mueve plataformas automáticas. Temporizadores usan la pausa existente, efectos se limpian al cambiar nivel/recrear motor y cuerdas usan el sistema de limpieza compartido. Los seis poderes se validaron con Matter.js real; catálogo, portada y bandeja coinciden en 25 frutas. SVG válidos sin scripts/recursos externos. Listas explícitas de publicación y workflow actualizados. Seguridad y sintaxis correctas; pendiente inspección visual en navegador.
+
+## Retirada de las ocho frutas dibujadas y publicación (15 de noviembre)
+
+El usuario pide retirar lichi, pitaya, maracuyá, dátil, mora, pomelo, caqui e higo y publicar. Se eliminan de los datos, portada, catálogo, elección de llave y bandeja; quedan las 17 frutas anteriores. Se retiran también sus poderes, módulos de arte/efectos y los ocho SVG; la publicación vuelve a incluir solo los módulos que utiliza. Se conservan los 20 mundos, las plataformas móviles de cristal, las caras de los mini arándanos, el reinicio con banana/mandarina y la elección de fruta por llave. Se vuelve a «¡Je, je, je!» en español al reiniciar. Fresa se infla tras 80 ms. Las mejoras de seguridad siguen activas.

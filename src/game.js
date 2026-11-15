@@ -1,4 +1,4 @@
-import { fruitPowers } from "./fruit-powers.js?v=20261106-5";
+import { fruitPowers } from "./fruit-powers.js?v=20261115-9";
 
 const matter = window.Matter;
 
@@ -30,7 +30,7 @@ function loadDifficulty() {
 const difficulty = loadDifficulty();
 const isChallenge = difficulty === "desafio";
 document.querySelector("#difficultyIndicator").textContent = isChallenge ? "🔥 Desafío" : "🌻 Aventura";
-const FINAL_LEVEL = 81;
+const FINAL_LEVEL = 96;
 const PLAYER_PROFILE_KEY = "super-frutas-player-profile-v1";
 const WORLD_CATEGORY = 0x0001;
 const LOADED_FRUIT_CATEGORY = 0x0002;
@@ -167,7 +167,7 @@ let nextCannonShotAt = 0;
 let nextWorldHazardAt = 0;
 let levelKey = null;
 let keyCollected = false;
-let gardenTricks = { fly: null, worm: null, mushrooms: [], peels: [] };
+let gardenTricks = { fly: null, mushrooms: [] };
 let movingPlatforms = [];
 let fruitLinks = [];
 let collectedKeyCount = 0;
@@ -217,8 +217,11 @@ function setLevelWeather(level) {
   if (level >= 66 && level <= 70) currentWeather = { id: "rain", icon: "🍄", name: "Lluvia de hongos", wind: 0.00006 };
   if (level >= 71 && level <= 75) currentWeather = { id: "calm", icon: "🐸", name: "Bruma del pantano", wind: 0 };
   if (level >= 76 && level <= 80) currentWeather = { id: "calm", icon: "🧃", name: "Fábrica en marcha", wind: 0 };
+  if (level >= 81 && level <= 85) currentWeather = { id: "windLeft", icon: "🏴‍☠️", name: "Brisa pirata ←", wind: -0.0003 };
+  if (level >= 86 && level <= 90) currentWeather = { id: "calm", icon: "🧸", name: "Día de juguetes", wind: 0 };
+  if (level >= 91 && level <= 95) currentWeather = { id: "calm", icon: "🌙", name: "Gravedad lunar", wind: 0 };
   if (level === FINAL_LEVEL) currentWeather = { id: "storm", icon: "🥦", name: "¡Verdura Time!", wind: 0 };
-  engine.gravity.y = level >= 36 && level <= 40 ? 0.65 : level >= 46 && level <= 50 ? 0.8 : 1.05;
+  engine.gravity.y = level >= 91 && level <= 95 ? 0.42 : level >= 36 && level <= 40 ? 0.65 : level >= 46 && level <= 50 ? 0.8 : 1.05;
   weatherIndicator.textContent = `${currentWeather.icon} ${currentWeather.name}`;
   weatherLayer.className = `weather-layer weather-${currentWeather.id}`;
   const worldClasses = [
@@ -238,12 +241,15 @@ function setLevelWeather(level) {
     "world-mushroom",
     "world-swamp",
     "world-factory",
+    "world-pirate",
+    "world-toys",
+    "world-moon",
     "world-veggie-time",
   ];
   stage.classList.remove(...worldClasses);
   stage.classList.add(worldClasses[Math.min(worldClasses.length - 1, Math.floor((level - 1) / 5))]);
   if ((level - 1) % 5 === 0) {
-    const names = ["Bosque Frutal", "Montañas Ventosas", "Desierto Solar", "Fortaleza Brocoli", "Glaciar Crujiente", "Volcan Picante", "Huerta Espacial", "Océano Burbujeante", "Reino de Caramelo", "Islas del Arcoíris", "Selva Tropical", "Valle Musical", "Cuevas de Cristal", "Jardín de Hongos", "Pantano Pegajoso", "Fábrica de Zumos", "Verdura Time"];
+    const names = ["Bosque Frutal", "Montañas Ventosas", "Desierto Solar", "Fortaleza Brocoli", "Glaciar Crujiente", "Volcan Picante", "Huerta Espacial", "Océano Burbujeante", "Reino de Caramelo", "Islas del Arcoíris", "Selva Tropical", "Valle Musical", "Cuevas de Cristal", "Jardín de Hongos", "Pantano Pegajoso", "Fábrica de Zumos", "Bahía Pirata", "Ciudad de Juguetes", "Reino Lunar", "Verdura Time"];
     worldIntro.textContent = names[Math.min(names.length - 1, Math.floor((level - 1) / 5))];
     worldIntro.classList.remove("show");
     requestAnimationFrame(() => worldIntro.classList.add("show"));
@@ -390,6 +396,36 @@ function playKingLaugh() {
     const villainVoice = window.speechSynthesis.getVoices().find(voice =>
       voice.lang.startsWith("es") && /jorge|diego|carlos/i.test(voice.name));
     if (villainVoice) laugh.voice = villainVoice;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(laugh);
+  }
+}
+
+function playVegetableLaugh() {
+  const audio = getAudioContext();
+  const start = audio.currentTime;
+  [220, 185, 155].forEach((frequency, index) => {
+    const voice = audio.createOscillator();
+    const volume = audio.createGain();
+    const at = start + index * 0.22;
+    voice.type = "triangle";
+    voice.frequency.setValueAtTime(frequency, at);
+    voice.frequency.exponentialRampToValueAtTime(frequency * 0.7, at + 0.18);
+    volume.gain.setValueAtTime(0.0001, at);
+    volume.gain.exponentialRampToValueAtTime(0.09, at + 0.025);
+    volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
+    voice.connect(volume);
+    volume.connect(audio.destination);
+    voice.onended = () => { voice.disconnect(); volume.disconnect(); };
+    voice.start(at);
+    voice.stop(at + 0.22);
+  });
+  if ("speechSynthesis" in window) {
+    const laugh = new SpeechSynthesisUtterance("¡Je, je, je!");
+    laugh.lang = "es-ES";
+    laugh.rate = 1.15;
+    laugh.pitch = 0.75;
+    laugh.volume = 0.65;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(laugh);
   }
@@ -818,6 +854,12 @@ function makeCastle() {
     portals = [{ x: width * 0.42, y: height * 0.48 }, { x: width * 0.7, y: height * 0.24 }];
     cannons = [{ x: width - scale(105), y: height - scale(112) }];
   }
+  if (currentLevel >= 81 && currentLevel <= 85) {
+    cannons = [{ x: width - scale(105), y: height - scale(112) }];
+  }
+  if (currentLevel >= 91 && currentLevel <= 95) {
+    portals = [{ x: width * 0.44, y: height * 0.4 }, { x: width * 0.7, y: height * 0.25 }];
+  }
   nextCannonShotAt = gameNow() + 1800;
   nextWorldHazardAt = gameNow() + 2600;
   levelKey = currentLevel >= 8 && currentLevel % 4 === 0 ? { x: width * 0.52, y: height * 0.3 } : null;
@@ -841,10 +883,9 @@ function makeCastle() {
 }
 
 function makeGardenTricks() {
-  gardenTricks = { fly: null, worm: null, mushrooms: [], peels: [] };
+  gardenTricks = { fly: null, mushrooms: [] };
   const now = engine.timing.timestamp;
   if (levelKey) gardenTricks.fly = { x: width * 0.85, y: height * 0.18, home: { ...levelKey }, carrying: false, scared: false };
-  if (currentLevel >= 3) gardenTricks.worm = { x: width * 0.75, y: height - scale(76), nextBite: now + 1800, eaten: 0 };
   if (["rain", "storm"].includes(currentWeather.id)) {
     const mushroomSpots = currentLevel >= 66 && currentLevel <= 70 ? [0.38, 0.54, 0.72] : [0.4, 0.64];
     mushroomSpots.forEach(fraction => {
@@ -856,12 +897,6 @@ function makeGardenTricks() {
       gardenTricks.mushrooms.push(mushroom);
     });
   }
-}
-
-function dropBananaPeel(body) {
-  if (!Composite.get(engine.world, body.id, "body") || gardenTricks.peels.length >= 3) return;
-  gardenTricks.peels.push({ x: Math.max(width * 0.35, Math.min(width - scale(45), body.position.x)), y: height - scale(68) });
-  setMessage("¡Cáscara de banana! Las verduras pueden resbalar");
 }
 
 function updateGardenTricks() {
@@ -894,40 +929,6 @@ function updateGardenTricks() {
     }
   }
   if (keyCollected && fly) fly.scared = true;
-  bodies.filter(body => body.label === "vegetable" && !body.game.broken).forEach(veggie => {
-    if (veggie.game.slipUntil && now > veggie.game.slipUntil) {
-      veggie.friction = 0.85; veggie.game.slipUntil = 0;
-    }
-    const index = gardenTricks.peels.findIndex(peel => Math.abs(peel.x - veggie.position.x) < scale(38) && Math.abs(peel.y - veggie.position.y) < scale(55));
-    if (index < 0) return;
-    const peel = gardenTricks.peels.splice(index, 1)[0];
-    activateStructure(veggie, { x: 6, y: -2 });
-    veggie.friction = 0.01;
-    veggie.game.slipUntil = now + 2400;
-    Body.setVelocity(veggie, { x: veggie.position.x > peel.x ? 7 : -7, y: -2.5 });
-    Body.setAngularVelocity(veggie, 0.4);
-    addBreak(peel.x, peel.y, "#ffe36c", "🍌");
-    setMessage("¡Ups! ¡Verdura resbalando!");
-  });
-  const worm = gardenTricks.worm;
-  if (!worm || !structureActivated || worm.eaten >= 3) return;
-  let target = bodies.find(body => body.id === worm.targetId && body.label === "block");
-  if (!target) {
-    target = bodies.filter(body => body.label === "block" && body.game.height > body.game.width)
-      .sort((a, b) => Math.abs(a.position.x - worm.x) - Math.abs(b.position.x - worm.x))[0];
-    if (!target) return;
-    worm.targetId = target.id;
-    worm.nextBite = now + 1200;
-  }
-  const step = Math.min(1, (engine.timing.lastDelta || 16.67) / 300);
-  worm.x += (target.position.x - worm.x) * step;
-  worm.y += (target.position.y - worm.y) * step;
-  if (now < worm.nextBite) return;
-  worm.nextBite = now + 1100;
-  target.game.health -= 85;
-  addBreak(worm.x, worm.y, "#b5e879", "🐛");
-  setMessage("¡Ñam! El gusano está comiendo un soporte");
-  if (target.game.health <= 0) { breakBuildingBlock(target); worm.eaten += 1; worm.targetId = null; }
 }
 
 function drawGardenTricks(ctx) {
@@ -940,28 +941,24 @@ function drawGardenTricks(ctx) {
     ctx.fillText("🍄", mushroom.position.x, mushroom.position.y + scale(2));
   });
   ctx.font = `${scale(34)}px serif`;
-  gardenTricks.peels.forEach(peel => {
-    ctx.save(); ctx.translate(peel.x, peel.y); ctx.rotate(-0.35); ctx.scale(1.2, 0.6); ctx.fillText("🍌", 0, 0); ctx.restore();
-  });
   const fly = gardenTricks.fly;
   if (fly && !fly.scared && !keyCollected) {
     ctx.save(); ctx.translate(fly.x, fly.y); ctx.rotate(Math.sin(now / 50) * 0.12); ctx.fillText("🪰", 0, 0); ctx.restore();
   }
-  const worm = gardenTricks.worm;
-  if (worm && worm.eaten < 3) { ctx.fillText("🐛", worm.x, worm.y + Math.sin(now / 150) * 3); }
   ctx.restore();
 }
 
 function makeMovingPlatforms() {
   movingPlatforms = [];
   if (currentLevel < (isChallenge ? 3 : 4)) return;
-  const count = (isChallenge && currentLevel >= 10) || (currentLevel >= 76 && currentLevel <= 80) ? 2 : 1;
+  const count = (isChallenge && currentLevel >= 10) || (currentLevel >= 76 && currentLevel <= 80) || (currentLevel >= 86 && currentLevel <= 90) ? 2 : 1;
   for (let i = 0; i < count; i += 1) {
     const x = width * (0.58 + i * 0.22);
     const y = height * (0.32 + i * 0.13);
     const platform = Bodies.rectangle(x, y, scale(105), scale(16), {
-      label: "movingPlatform", isStatic: true, friction: 1, render: { visible: false },
+      label: "glassBlock", isStatic: true, friction: 1, render: { visible: false },
     });
+    platform.game = { width: scale(105), height: scale(16), isMovingPlatform: true };
     const rider = makeVegetable(x, y - scale(29), vegetables[1], 21, {
       healthMultiplier: 0.65, helmetHits: isChallenge ? 1 : 0,
     });
@@ -972,6 +969,13 @@ function makeMovingPlatforms() {
 
 function updateMovingPlatforms() {
   const time = engine.timing.timestamp / (isChallenge ? 850 : 1500);
+  movingPlatforms = movingPlatforms.filter(item => {
+    if (!Composite.get(engine.world, item.platform.id, "body")) {
+      if (Composite.get(engine.world, item.rider.id, "body") && !item.rider.game.broken) Body.setStatic(item.rider, false);
+      return false;
+    }
+    return true;
+  });
   movingPlatforms.forEach(item => {
     const x = item.originX + Math.sin(time + item.phase) * Math.min(scale(isChallenge ? 85 : 50), width * 0.07);
     Body.setPosition(item.platform, { x, y: item.originY }, true);
@@ -1013,7 +1017,11 @@ function makeProgressiveCastle(level) {
     if (hasUpperFloor) {
       bodies.push(makeBlock(x - scale(moduleWidth * 0.27), floorY - scale(112), 20, 64));
       bodies.push(makeBlock(x + scale(moduleWidth * 0.27), floorY - scale(112), 20, 64));
-      const roof = (level >= 61 && level <= 65)
+      const roof = level >= 86 && level <= 90
+        ? makeGelBlock
+        : level >= 8 && (moduleIndex + level) % 5 === 1
+        ? makeSteelBlock
+        : (level >= 61 && level <= 65)
         ? makeGlassBlock
         : (level >= 56 && level <= 60)
         ? makeGelBlock
@@ -1226,6 +1234,10 @@ function breakSteel(body) {
 function breakBuildingBlock(body) {
   if (!body || !Composite.get(engine.world, body.id, "body")) return;
   const isGlass = body.label === "glassBlock";
+  if (body.game?.isMovingPlatform) {
+    const item = movingPlatforms.find(item => item.platform === body);
+    if (item && Composite.get(engine.world, item.rider.id, "body")) Body.setStatic(item.rider, false);
+  }
   const isIce = body.label === "iceBlock";
   addBreak(body.position.x, body.position.y, isGlass || isIce ? "#b9f2ff" : "#9a704d", isGlass || isIce ? "✦" : "▪");
   playBreakSound();
@@ -1543,7 +1555,7 @@ function updateEnemyHazards() {
 function clearLevelBodies({ clearTimers = true } = {}) {
   clearFruitLinks();
   movingPlatforms = [];
-  gardenTricks = { fly: null, worm: null, mushrooms: [], peels: [] };
+  gardenTricks = { fly: null, mushrooms: [] };
   Composite.allBodies(engine.world).forEach((body) => {
     if (["block", "glassBlock", "iceBlock", "gelBlock", "steelBlock", "vegetable", "fruit", "seed", "fire", "tnt", "plant", "cannonBall", "meteor", "snowball", "cactus", "movingPlatform", "chest", "mushroom"].includes(body.label)) {
       Composite.remove(engine.world, body);
@@ -1620,6 +1632,7 @@ function finishLevel() {
 
 function activatePower(fruitBody) {
   if (!fruitBody || !fruitBody.game) return;
+
 
   if (fruitBody.game.id === "melocoton") fruitBody.restitution = 0.95;
 
@@ -1760,7 +1773,6 @@ function activatePower(fruitBody) {
     }, 220);
   }
 
-  if (fruitBody.game.id === "banana") addPowerTimer(() => dropBananaPeel(fruitBody), 650);
 
   if (fruitBody.game.id === "banana") {
     fruitBody.boomerangReadyAt = gameNow() + 260;
@@ -2050,14 +2062,7 @@ function drawLabels() {
     }
     if (body.label === "fruit" && body.game) {
       if (body.game.id === "miniArandano") {
-        ctx.fillStyle = "#5264cf";
-        ctx.beginPath();
-        ctx.arc(body.position.x, body.position.y, body.circleRadius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#c1ceff";
-        ctx.beginPath();
-        ctx.arc(body.position.x - 1, body.position.y - 1, body.circleRadius * 0.3, 0, Math.PI * 2);
-        ctx.fill();
+        drawMiniBlueberry(ctx, body);
       } else drawAngryFruit(ctx, body);
     }
     if (body.label === "vegetable" && body.game && !body.game.broken) {
@@ -2108,17 +2113,7 @@ function drawLabels() {
     if (["meteor", "snowball"].includes(body.label)) drawWorldHazard(ctx, body);
     if (body.label === "cactus") drawCactus(ctx, body);
     if (body.label === "chest") drawChest(ctx, body);
-    if (body.label === "movingPlatform") {
-      ctx.fillStyle = "#46bfc9";
-      ctx.strokeStyle = "#e3ffff";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(body.position.x - scale(52.5), body.position.y - scale(8), scale(105), scale(16), 5);
-      ctx.fill(); ctx.stroke();
-      ctx.font = "16px serif";
-      ctx.fillStyle = "#163b4b";
-      ctx.fillText("↔", body.position.x, body.position.y);
-    }
+
   });
 
   drawPlant(ctx);
@@ -2392,6 +2387,34 @@ function drawGlassBlock(ctx, body) {
   ctx.restore();
 }
 
+function drawMiniBlueberry(ctx, body) {
+  const radius = body.circleRadius;
+  ctx.save();
+  ctx.translate(body.position.x, body.position.y);
+  ctx.scale(radius, radius);
+  ctx.fillStyle = "#5264cf";
+  ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#a7b8ff";
+  ctx.beginPath(); ctx.arc(-0.4, -0.48, 0.26, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  for (const x of [-0.35, 0.35]) {
+    ctx.beginPath(); ctx.ellipse(x, -0.12, 0.23, 0.29, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = "#17234c";
+  for (const x of [-0.3, 0.4]) {
+    ctx.beginPath(); ctx.arc(x, -0.07, 0.12, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = "#17234c";
+  ctx.lineWidth = 0.17;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-0.58, -0.55); ctx.lineTo(-0.18, -0.4);
+  ctx.moveTo(0.58, -0.55); ctx.lineTo(0.18, -0.4);
+  ctx.moveTo(-0.28, 0.55); ctx.quadraticCurveTo(0, 0.28, 0.28, 0.55);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawAngryFruit(ctx, body) {
   const radius = body.circleRadius || body.game.radius || 24;
   const x = body.position.x;
@@ -2528,7 +2551,7 @@ function drawSeed(ctx, body) {
   ctx.save();
   ctx.translate(body.position.x, body.position.y);
   ctx.rotate(body.angle);
-  ctx.fillStyle = "#5c3422";
+  ctx.fillStyle = body.game?.color || "#5c3422";
   ctx.strokeStyle = "#2b160e";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -2632,6 +2655,7 @@ function setupCollisions() {
       if (levelHasStarted && projectile && structureBody) {
         activateStructure(structureBody, { ...projectile.velocity });
       }
+
 
       const grapeHitSurface = bodies.some((body) =>
         ["ground", "movingPlatform", "block", "glassBlock", "iceBlock", "steelBlock", "vegetable", "tnt"].includes(body.label),
@@ -2738,8 +2762,8 @@ function setupCollisions() {
       } else if (veggie && fire) {
         damageVegetable(veggie, 95, fire);
         Composite.remove(engine.world, fire);
-      } else if (levelHasStarted && veggie && block && block.speed > 3.2) {
-        damageVegetable(veggie, collisionEnergy(block, veggie), block);
+      } else if (levelHasStarted && veggie && (block || steelBlock) && (block || steelBlock).speed > 3.2) {
+        damageVegetable(veggie, collisionEnergy(block || steelBlock, veggie), block || steelBlock);
       } else if (levelHasStarted && veggie && worldHazard && worldHazard.speed > 2.5) {
         damageVegetable(veggie, collisionEnergy(worldHazard, veggie), worldHazard);
       } else if (levelHasStarted && veggie && bodies.some((body) => body.label === "ground") && veggie.speed > 2.2) {
@@ -2833,7 +2857,7 @@ function setupMouse() {
 function drawBackground() {
   const ctx = render.context;
   ctx.save();
-  const worldIndex = Math.min(16, Math.floor((currentLevel - 1) / 5));
+  const worldIndex = Math.min(19, Math.floor((currentLevel - 1) / 5));
   const world = [
     ["#315d4a", "#d65343", "#ff9a3d", "#33252c"],
     ["#32647b", "#77b8ca", "#d8edf0", "#39464d"],
@@ -2851,6 +2875,9 @@ function drawBackground() {
     ["#225a62", "#62a6a0", "#c9e7af", "#29494b"],
     ["#334a42", "#718751", "#ced68c", "#303f2f"],
     ["#475b82", "#91b4bf", "#f6cc89", "#394453"],
+    ["#22677d", "#76c2cf", "#f9dc9a", "#394b50"],
+    ["#7369b8", "#c9b5f2", "#ffdbab", "#51476b"],
+    ["#111a3d", "#344477", "#b3c5e5", "#30394f"],
     ["#18342c", "#46633f", "#d6c56a", "#192a24"],
   ][worldIndex];
   const sky = ctx.createLinearGradient(0, 0, 0, height);
@@ -3098,6 +3125,7 @@ function startGame({ preserveScore = false } = {}) {
 resetButton.addEventListener("click", () => {
   if (levelChanging || gameOver || keyChoiceOpen) return;
   getAudioContext();
+  playVegetableLaugh();
   lives -= 1;
   updateLives();
   if (lives <= 0) {
@@ -3105,7 +3133,7 @@ resetButton.addEventListener("click", () => {
     return;
   }
   resetFruitsAfterLife();
-  setMessage(`Te quedan ${lives} vidas`);
+  setMessage(`¡Je, je, je! Las verduras se ríen. Te quedan ${lives} vidas`);
 });
 canvas.addEventListener("pointerdown", () => {
   if (launched && !levelChanging) triggerBananaBoomerang();

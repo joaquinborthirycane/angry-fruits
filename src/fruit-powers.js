@@ -1,5 +1,5 @@
 export const fruitPowers = {
-  banana: { emoji: "🍌", name: "Banana", power: "Bumerán y cáscaras", description: "Toca el escenario durante el vuelo para que vuelva como un bumerán. Además, deja una cáscara que hace resbalar a las verduras. ¡Puedes lanzarla tres veces!", unlock: "Disponible desde el principio" },
+  banana: { emoji: "🍌", name: "Banana", power: "Bumerán", description: "Toca el escenario durante el vuelo para que vuelva como un bumerán. ¡Puedes lanzarla tres veces!", unlock: "Disponible desde el principio" },
   mandarina: { emoji: "🍊", name: "Mandarina", power: "¡Lluvia de gajos!", description: "Se divide en cinco gajos que salen disparados en abanico. ¡Perfecta para alcanzar varias verduras y romper cristal!", unlock: "Disponible desde el principio" },
   manzana: { emoji: "🍎", name: "Manzana", power: "Lluvia de semillas", description: "Dispara seis semillas hacia delante para golpear verduras y dañar los bloques de madera.", unlock: "Se desbloquea en el nivel 4" },
   pera: { emoji: "🍐", name: "Pera", power: "Turbo y escudo anticaída", description: "Acelera en pleno vuelo con un impulso turbo. Desde el nivel 10 también rebota hacia arriba cuando está a punto de caer al fondo.", unlock: "Se desbloquea en el nivel 7" },

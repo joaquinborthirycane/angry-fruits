@@ -1,4 +1,4 @@
-import { fruitPowers } from "./fruit-powers.js?v=20261106-5";
+import { fruitPowers } from "./fruit-powers.js?v=20261115-9";
 let highestLevel = 1;
 try {
   highestLevel = Math.max(1, Number(window.localStorage.getItem("super-frutas-highest-level")) || 1);
